@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mading Interaktif: Partai Nasional Indonesia (PNI)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;800&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Font Kustom */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF6; /* Warna latar belakang seperti kertas tua */
+            color: #3d3d3d;
+        }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-elite { font-family: 'Special Elite', cursive; }
+
+        /* Efek Teks pada Header */
+        .hero-title {
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+        }
+        
+        /* Styling Tab Navigasi */
+        .tab-button {
+            transition: all 0.3s ease-in-out;
+            border-bottom: 4px solid transparent;
+            position: relative;
+        }
+        .tab-button:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background-color: #991b1b; /* red-800 */
+            transition: width 0.3s ease;
+        }
+        .tab-button.active {
+            color: #991b1b; /* red-800 */
+        }
+        .tab-button.active:after {
+            width: 60%;
+        }
+        
+        /* Konten Tab */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Animasi Scroll dan Load */
+        .animate-on-scroll, .animate-on-load, .animate-once {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .animate-on-scroll.is-visible, .animate-on-load.is-visible, .animate-once.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Styling Timeline Sejarah */
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            background-color: #d1d5db; /* gray-300 */
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1.5px;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background-color: #FDFBF6;
+            border: 4px solid #b91c1c; /* red-700 */
+            top: 28px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left { left: 0; }
+        .right { left: 50%; }
+        .left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 32px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid white;
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent white;
+        }
+        .right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 32px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid white;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent white transparent transparent;
+        }
+        .right::after { left: -10px; }
+        .timeline-content {
+            padding: 20px;
+            background-color: white;
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid #eee;
+        }
+        @media screen and (max-width: 768px) {
+            .timeline::after { left: 18px; }
+            .timeline-item { width: 100%; padding-left: 50px; padding-right: 15px; }
+            .timeline-item::before {
+                left: 40px;
+                border: medium solid white;
+                border-width: 10px 10px 10px 0;
+                border-color: transparent white transparent transparent;
+            }
+            .left::after, .right::after { left: 8px; }
+            .right { left: 0%; }
+        }
+
+        /* Styling Kartu Tokoh */
+        .tokoh-card img {
+            filter: grayscale(80%);
+            transition: all 0.4s ease;
+        }
+        .tokoh-card:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(185, 28, 28, 0.4);
+        }
+
+        /* Styling Galeri Polaroid */
+        .polaroid {
+            background: white;
+            padding: 1rem;
+            padding-bottom: 2.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .polaroid:hover {
+            transform: scale(1.03) rotate(0deg) !important;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .polaroid img { width: 100%; height: auto; }
+        .polaroid figcaption {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 1rem;
+            right: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .gallery-container > div:nth-child(6n+1) .polaroid { transform: rotate(2deg); }
+        .gallery-container > div:nth-child(6n+2) .polaroid { transform: rotate(-3deg); }
+        .gallery-container > div:nth-child(6n+3) .polaroid { transform: rotate(4deg); }
+        .gallery-container > div:nth-child(6n+4) .polaroid { transform: rotate(-1deg); }
+        .gallery-container > div:nth-child(6n+5) .polaroid { transform: rotate(3deg); }
+        .gallery-container > div:nth-child(6n+6) .polaroid { transform: rotate(-2deg); }
+
+        /* Modal */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* Kuis */
+        #quiz-container, #quiz-result {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d8c6aa' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-color: #fffbf2;
+            border: 1px solid #eaddc7;
+        }
+        
+        /* Simple spinner for loading states */
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #991b1b;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        .spinner-light {
+             border-top-color: #f1f5f9;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="relative text-white py-20 md:py-32 bg-red-900 overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://placehold.co/1920x1080/000000/FFFFFF?text=Arsip+Sejarah+PNI" 
+                 onerror="this.onerror=null;this.src='https://placehold.co/1920x1080/333333/FFFFFF?text=Gagal+Memuat+Gambar';"
+                 alt="Latar Belakang Sejarah" 
+                 class="w-full h-full object-cover opacity-20">
+            <div class="absolute inset-0 bg-gradient-to-t from-red-900 via-red-900/80 to-transparent"></div>
+        </div>
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <h1 class="font-playfair font-bold text-4xl md:text-6xl tracking-tight hero-title">
+                Partai Nasional Indonesia
+            </h1>
+            <p class="mt-4 text-lg md:text-xl max-w-3xl mx-auto text-red-100">Menelusuri Jejak Sejarah dan Perjuangan Bangsa</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 md:p-8">
+        <!-- Intro Section -->
+        <section class="text-center mb-12 animate-on-load">
+            <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-4">Selamat Datang di Mading Digital PNI</h2>
+            <p class="max-w-3xl mx-auto text-gray-600">
+                Mading ini didedikasikan untuk mengenang dan mempelajari sejarah Partai Nasional Indonesia (PNI), salah satu pilar penting dalam pergerakan kemerdekaan Indonesia. Jelajahi linimasa, kenali para tokohnya, dan uji pemahaman Anda melalui kuis interaktif.
+            </p>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="sticky top-0 bg-white/80 backdrop-blur-sm z-20 mb-12 shadow-sm rounded-lg animate-on-load">
+            <div id="tabs" class="flex flex-wrap justify-center border-b border-gray-200">
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600 active" data-tab="sejarah">Sejarah</button>
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600" data-tab="5w1h">5W+1H</button>
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600" data-tab="tokoh">Tokoh</button>
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600" data-tab="galeri">Galeri</button>
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600" data-tab="kuis">Kuis</button>
+                <button class="tab-button flex-grow p-4 font-semibold text-gray-600" data-tab="sumber">Sumber</button>
+            </div>
+        </div>
+
+        <!-- Tab Content Sections -->
+        <div id="tab-contents">
+            <!-- Sejarah PNI -->
+            <div id="sejarah" class="tab-content active">
+                <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Linimasa Perjuangan PNI</h2>
+                <div class="timeline">
+                    <div class="timeline-item left animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Pendirian (1927)</h3><p class="text-gray-700 text-sm">PNI didirikan pada 4 Juli 1927 di Bandung oleh Ir. Soekarno, bertujuan mencapai kemerdekaan Indonesia dengan asas nasionalisme dan non-kooperasi.</p></div></div>
+                    <div class="timeline-item right animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Marhaenisme</h3><p class="text-gray-700 text-sm">PNI mengusung ideologi Marhaenisme, adaptasi Marxisme untuk kondisi Indonesia, berfokus pada pemberdayaan kaum kecil.</p></div></div>
+                    <div class="timeline-item left animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Penangkapan Tokoh (1929)</h3><p class="text-gray-700 text-sm">Pemerintah kolonial menangkap para pemimpin PNI, termasuk Soekarno, yang menyebabkan PNI sempat dibubarkan dan menjadi Partindo.</p></div></div>
+                    <div class="timeline-item right animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Era Kemerdekaan</h3><p class="text-gray-700 text-sm">Setelah proklamasi, PNI kembali aktif, memenangkan Pemilu 1955 dan menjadi partai pendukung utama pemerintahan Presiden Soekarno.</p></div></div>
+                    <div class="timeline-item left animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Fusi Partai (1973)</h3><p class="text-gray-700 text-sm">Di era Orde Baru, PNI bersama partai nasionalis lainnya dilebur menjadi Partai Demokrasi Indonesia (PDI).</p></div></div>
+                    <div class="timeline-item right animate-on-scroll"><div class="timeline-content"><h3 class="font-bold text-xl mb-2 text-red-800">Warisan PNI</h3><p class="text-gray-700 text-sm">Meskipun sudah tidak ada, semangat dan ideologi PNI, khususnya Marhaenisme, tetap menjadi inspirasi gerakan nasionalis di Indonesia.</p></div></div>
+                </div>
+            </div>
+
+            <!-- 5W+1H -->
+            <div id="5w1h" class="tab-content">
+                <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Membedah PNI: 5W+1H</h2>
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">What (Apa itu PNI?)</h3>
+                        <p class="text-gray-700">Partai Nasional Indonesia (PNI) adalah partai politik dengan sejarah panjang yang terlibat dalam persaingan kekuasaan di Indonesia. Didirikan pada 4 Juli 1927 di Bandung oleh Ir. Soekarno, PNI bertujuan untuk mencapai kemerdekaan Indonesia dari penjajahan Belanda dengan asas nasionalisme dan non-kooperasi.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">Who (Siapa pendirinya?)</h3>
+                        <p class="text-gray-700 mb-2">Menurut catatan Wahyu Iryana (2022), para pendiri PNI adalah sekelompok intelektual nasionalis yang dipimpin oleh Ir. Soekarno. Mereka adalah:</p>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm pl-2">
+                            <li>Ir. Sukarno (Bung Karno)</li>
+                            <li>Ir. Anwari</li>
+                            <li>Mr. Iskaq Cokrohadisuryo</li>
+                            <li>Mr. Sartono</li>
+                            <li>Mr. Sunario</li>
+                            <li>Mr. Budiarto</li>
+                            <li>Dr. Samsi</li>
+                            <li>Suyadi</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">Why (Mengapa didirikan?)</h3>
+                        <p class="text-gray-700">Soekarno merasa perlu adanya sebuah kekuatan politik yang dapat mewakili perjuangan rakyat untuk kemerdekaan. PNI berkomitmen untuk mencapai kemerdekaan dengan percaya pada kekuatan dan kemampuan bangsa Indonesia sendiri tanpa bantuan luar. Partai ini menolak bekerja sama dengan pemerintah kolonial Belanda.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">When (Kapan didirikan?)</h3>
+                        <p class="text-gray-700">PNI secara resmi didirikan pada tanggal <strong>4 Juli 1927</strong>. Tanggal ini menjadi tonggak penting dalam sejarah pergerakan nasional Indonesia.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">Where (Di mana basisnya?)</h3>
+                        <p class="text-gray-700">PNI didirikan di Bandung, dan pada awalnya basis utama pengaruhnya berada di wilayah <strong>Priangan, Jawa Barat</strong>, sebelum akhirnya menyebar ke seluruh Hindia Belanda.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-700 animate-on-scroll">
+                        <h3 class="font-playfair text-2xl font-bold text-red-800 mb-2">How (Bagaimana perannya?)</h3>
+                        <p class="text-gray-700 mb-2">PNI memiliki peran sentral dalam kemerdekaan melalui berbagai cara strategis:</p>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm pl-2">
+                            <li><strong>Organisasi Pergerakan:</strong> Melakukan demonstrasi menentang kebijakan kolonial.</li>
+                            <li><strong>Penggagas Sumpah Pemuda:</strong> Berkontribusi dalam pencetusan Sumpah Pemuda pada 28 Oktober 1928.</li>
+                            <li><strong>Inisiator Kongres Pemuda Kedua:</strong> Mendorong persatuan pemuda nasionalis.</li>
+                            <li><strong>Pelopor Persatuan Perjuangan:</strong> Menggunakan strategi boikot ekonomi terhadap produk Belanda.</li>
+                            <li><strong>Anggota GAPI:</strong> Melakukan diplomasi internasional untuk mendapat dukungan.</li>
+                            <li><strong>Proklamasi Kemerdekaan:</strong> Tokoh PNI, Soekarno dan Hatta, menjadi proklamator.</li>
+                            <li><strong>Perang Kemerdekaan:</strong> Membantu membangun pemerintahan RI dan membentuk TNI.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tokoh Penting -->
+            <div id="tokoh" class="tab-content">
+                 <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Tokoh Kunci PNI</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div class="text-center cursor-pointer tokoh-card group animate-on-scroll" data-nama="Ir. Soekarno" data-bio="Pendiri utama PNI dan Proklamator Kemerdekaan Indonesia. Ia merumuskan ideologi Marhaenisme yang menjadi dasar perjuangan partai. Menjabat sebagai Presiden pertama Republik Indonesia."><img src="asset/Soekarno.jpg" onerror="this.onerror=null;this.src='https://placehold.co/200x200/cccccc/333333?text=Error';" alt="Soekarno" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white shadow-lg object-cover object-center"><h4 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors">Ir. Soekarno</h4><p class="text-sm text-gray-500">Pendiri & Proklamator</p></div>
+                    <div class="text-center cursor-pointer tokoh-card group animate-on-scroll" data-nama="Mohammad Hatta" data-bio="Meskipun lebih dikenal sebagai tokoh non-partai pada awalnya, Hatta memiliki kedekatan ideologis dan sering bekerja sama dengan PNI dalam perjuangan kemerdekaan. Ia adalah Proklamator dan Wakil Presiden pertama RI."><img src="asset/MohammadHatta.jpg" onerror="this.onerror=null;this.src='https://placehold.co/200x200/cccccc/333333?text=Error';" alt="Mohammad Hatta" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white shadow-lg object-cover object-center"><h4 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors">Mohammad Hatta</h4><p class="text-sm text-gray-500">Proklamator</p></div>
+                    <div class="text-center cursor-pointer tokoh-card group animate-on-scroll" data-nama="Sartono" data-bio="Salah satu pendiri PNI dan pernah menjabat sebagai ketua Partindo setelah PNI dibubarkan. Ia juga memegang berbagai jabatan penting di awal kemerdekaan, termasuk Ketua DPR pertama."><img src="asset/Sartono.jpg" onerror="this.onerror=null;this.src='https://placehold.co/200x200/cccccc/333333?text=Error';" alt="Sartono" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white shadow-lg object-cover object-center"><h4 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors">Sartono</h4><p class="text-sm text-gray-500">Tokoh Pendiri</p></div>
+                    <div class="text-center cursor-pointer tokoh-card group animate-on-scroll" data-nama="Ali Sastroamidjojo" data-bio="Seorang tokoh penting PNI pada era pasca-kemerdekaan. Ia dua kali menjabat sebagai Perdana Menteri Indonesia dan menjadi salah satu arsitek Konferensi Asia-Afrika di Bandung pada tahun 1955."><img src="asset/Ali_Sastroamidjojo.jpg" onerror="this.onerror=null;this.src='https://placehold.co/200x200/cccccc/333333?text=Error';" alt="Ali Sastroamidjojo" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white shadow-lg object-cover object-center"><h4 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors">Ali Sastroamidjojo</h4><p class="text-sm text-gray-500">Perdana Menteri</p></div>
+                </div>
+            </div>
+
+            <!-- Galeri Perjuangan -->
+            <div id="galeri" class="tab-content">
+                 <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Galeri Momen Perjuangan</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 gallery-container">
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/KongresPNI.jpg" alt="Kongres PNI"><figcaption class="font-elite">Kongres PNI</figcaption></figure></div>
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/SoekarnoPidato.jpg" alt="Soekarno Berpidato"><figcaption class="font-elite">Soekarno Berpidato</figcaption></figure></div>
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/RapatAkbar.jpg" alt="Rapat Akbar"><figcaption class="font-elite">Rapat Akbar</figcaption></figure></div>
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/Pemilu1955.jpg" alt="Pemilu 1955"><figcaption class="font-elite">Pemilu 1955</figcaption></figure></div>
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/TokohPendiriPNI.jpg" alt="Tokoh Pendiri"><figcaption class="font-elite">Tokoh Pendiri</figcaption></figure></div>
+                    <div class="animate-on-scroll"><figure class="polaroid relative"><img src="asset/logoPNI.png" alt="Simbol Banteng"><figcaption class="font-elite">Simbol Banteng</figcaption></figure></div>
+                </div>
+            </div>
+
+            <!-- Kuis Pengetahuan -->
+            <div id="kuis" class="tab-content">
+                 <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Uji Pengetahuanmu!</h2>
+                <div id="quiz-container" class="max-w-2xl mx-auto p-8 rounded-lg shadow-lg"></div>
+                <div id="quiz-result" class="hidden max-w-2xl mx-auto p-8 rounded-lg shadow-lg text-center mt-4">
+                    <h3 class="text-2xl font-bold mb-4">Hasil Kuis</h3>
+                    <p id="result-text" class="text-lg mb-4"></p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+                        <button id="retry-quiz-btn" class="w-full sm:w-auto font-semibold py-3 px-6 border-2 border-red-800 text-red-800 rounded-lg hover:bg-red-800 hover:text-white transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-lg">
+                            Coba Lagi
+                        </button>
+                        <button id="generate-quiz-btn" class="w-full sm:w-auto group bg-red-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-red-900 transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg flex items-center justify-center disabled:bg-gray-400 disabled:shadow-none disabled:scale-100" disabled>
+                            <svg id="generate-quiz-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 transition-transform duration-500 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 20h5v-5M20 4h-5v5" />
+                            </svg>
+                            <span id="generate-quiz-text">Buat Kuis Baru (AI)</span>
+                            <div id="generate-quiz-spinner" class="spinner spinner-light hidden ml-2"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sumber -->
+            <div id="sumber" class="tab-content">
+                 <h2 class="font-playfair text-3xl font-bold text-gray-800 mb-10 text-center animate-once">Sumber Referensi</h2>
+                <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    <div class="border-l-4 border-red-700 bg-white p-6 rounded-r-lg shadow animate-on-scroll"><h3 class="font-bold text-xl mb-2 text-red-800">Buku Sejarah</h3><p class="text-gray-700 mb-4 text-sm">Legge, John D. (2003). <i>Soekarno: Sebuah Biografi Politik</i>. Jakarta: Pustaka Sinar Harapan.</p><a href="https://www.google.com/search?q=John+D.+Legge+Soekarno" target="_blank" rel="noopener noreferrer" class="font-semibold text-red-700 hover:underline">Cari di Google &rarr;</a></div>
+                    <div class="border-l-4 border-red-700 bg-white p-6 rounded-r-lg shadow animate-on-scroll"><h3 class="font-bold text-xl mb-2 text-red-800">Artikel Jurnal</h3><p class="text-gray-700 mb-4 text-sm">Ramadhan Alfi & Ahmad Izzuddin. (2025). <i>Partai Nasional Indonesia (PNI): Sejarah, Peran, dan Pengaruhnya di Indonesia</i>. JIIC: Jurnal Intelek Insan Cendikia, 2(3).</p><a href="Sumber/Partai+Nasional+Indonesia.pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-red-700 hover:underline">Baca Jurnal &rarr;</a></div>
+                    <div class="border-l-4 border-red-700 bg-white p-6 rounded-r-lg shadow animate-on-scroll"><h3 class="font-bold text-xl mb-2 text-red-800">Situs Web Sejarah</h3><p class="text-gray-700 mb-4 text-sm">Kompas.com. "Partai Nasional Indonesia (PNI): Pendirian, Tokoh, dan Perkembangan"</p><a href="https://www.kompas.com/stori/read/2021/05/02/121648779/partai-nasional-indonesia-pni-pendirian-tokoh-dan-perkembangan" target="_blank" rel="noopener noreferrer" class="font-semibold text-red-700 hover:underline">Kunjungi Situs &rarr;</a></div>
+                    <div class="border-l-4 border-red-700 bg-white p-6 rounded-r-lg shadow animate-on-scroll"><h3 class="font-bold text-xl mb-2 text-red-800">Arsip Nasional</h3><p class="text-gray-700 mb-4 text-sm">Dokumen-dokumen rapat pendirian Perserikatan Nasional Indonesia di Bandung tahun 1927. Koleksi Arsip Nasional Republik Indonesia (ANRI).</p><a href="https://anri.go.id/" target="_blank" rel="noopener noreferrer" class="font-semibold text-red-700 hover:underline">Kunjungi Situs &rarr;</a></div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-20 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="font-elite text-lg mb-2">Mading Digital PNI</p>
+            <p class="text-sm text-gray-400">&copy; 2025 - Dibuat untuk tujuan edukasi oleh Siswa SMA NEGERI 8 YOGYAKARTA.</p>
+        </div>
+    </footer>
+
+    <!-- Modal Tokoh -->
+    <div id="modal-tokoh" class="modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50 opacity-0 invisible">
+        <div class="modal-content bg-white p-8 rounded-lg max-w-md w-11/12 relative shadow-2xl opacity-0 -translate-y-4">
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <h3 id="modal-nama" class="font-playfair text-2xl font-bold mb-4 text-red-800"></h3>
+            <p id="modal-bio" class="text-gray-700 leading-relaxed"></p>
+            <!-- Gemini Feature: Ask AI Historian -->
+            <div class="mt-6 border-t pt-4">
+                <h4 class="font-semibold text-lg text-gray-700 mb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                    Tanya Sejarawan AI
+                </h4>
+                <p class="text-sm text-gray-500 mb-3">Punya pertanyaan spesifik tentang tokoh ini? Tanyakan di sini!</p>
+                <div class="flex gap-2">
+                    <input type="text" id="ai-question-input" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="Contoh: Apa peran terbesarnya?">
+                    <button id="ask-ai-btn" class="bg-red-700 text-white px-4 py-2 rounded-md font-semibold text-sm hover:bg-red-800 transition-colors disabled:bg-gray-400 flex items-center justify-center w-24">
+                       <span id="ask-ai-text">Tanya</span>
+                       <div id="ask-ai-spinner" class="spinner spinner-light hidden"></div>
+                    </button>
+                </div>
+                <div id="ai-response-container" class="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-800 border min-h-[50px] max-h-40 overflow-y-auto">
+                    Jawaban akan muncul di sini...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const apiKey = "AIzaSyBOTgOOlsJPuXleayQUaeCY7pOPXp6RvB8"; // API key will be injected by the environment
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        // --- Gemini API Call Function ---
+        async function callGeminiAPI(payload, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        if (result.candidates && result.candidates[0].finishReason === 'SAFETY') {
+                            return "Maaf, pertanyaan Anda tidak dapat diproses karena alasan keamanan. Coba ajukan pertanyaan lain.";
+                        }
+                        throw new Error("Invalid API response structure");
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    if (i < retries - 1) {
+                        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                    } else {
+                        return "Maaf, terjadi kesalahan saat menghubungi AI. Silakan coba lagi nanti.";
+                    }
+                }
+            }
+        }
+
+        // --- Modal & AI Historian Logic ---
+        const tokohCards = document.querySelectorAll('.tokoh-card');
+        const modal = document.getElementById('modal-tokoh');
+        const modalContent = modal.querySelector('.modal-content');
+        const modalNama = document.getElementById('modal-nama');
+        const modalBio = document.getElementById('modal-bio');
+        const closeModalBtn = document.getElementById('close-modal');
+        const aiQuestionInput = document.getElementById('ai-question-input');
+        const askAiBtn = document.getElementById('ask-ai-btn');
+        const askAiText = document.getElementById('ask-ai-text');
+        const askAiSpinner = document.getElementById('ask-ai-spinner');
+        const aiResponseContainer = document.getElementById('ai-response-container');
+
+        tokohCards.forEach(card => {
+            card.addEventListener('click', () => {
+                modalNama.textContent = card.dataset.nama;
+                modalBio.textContent = card.dataset.bio;
+                aiQuestionInput.value = '';
+                aiResponseContainer.innerHTML = 'Jawaban akan muncul di sini...';
+                modal.classList.remove('invisible', 'opacity-0');
+                modalContent.classList.remove('opacity-0', '-translate-y-4');
+            });
+        });
+        
+        askAiBtn.addEventListener('click', async () => {
+            const question = aiQuestionInput.value.trim();
+            const tokohNama = modalNama.textContent;
+            if (!question) return;
+
+            askAiBtn.disabled = true;
+            askAiText.classList.add('hidden');
+            askAiSpinner.classList.remove('hidden');
+            aiResponseContainer.innerHTML = '<i>Menghubungi sejarawan AI...</i>';
+
+            const systemPrompt = `Anda adalah seorang sejarawan Indonesia yang ahli dalam gerakan kemerdekaan dan PNI. Jawab pertanyaan berikut tentang ${tokohNama} dengan cara yang ringkas, jelas, dan mudah dipahami untuk siswa SMA.`;
+            const payload = {
+                contents: [{ parts: [{ text: question }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const responseText = await callGeminiAPI(payload);
+            aiResponseContainer.textContent = responseText;
+
+            askAiBtn.disabled = false;
+            askAiText.classList.remove('hidden');
+            askAiSpinner.classList.add('hidden');
+        });
+        
+        aiQuestionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                askAiBtn.click();
+            }
+        });
+
+        // --- Quiz & AI Quiz Generator Logic ---
+        const quizContainer = document.getElementById('quiz-container');
+        const quizResult = document.getElementById('quiz-result');
+        const resultText = document.getElementById('result-text');
+        const retryBtn = document.getElementById('retry-quiz-btn');
+        const generateQuizBtn = document.getElementById('generate-quiz-btn');
+        const generateQuizText = document.getElementById('generate-quiz-text');
+        const generateQuizSpinner = document.getElementById('generate-quiz-spinner');
+
+        let quizQuestions = [
+            { question: "PNI didirikan pada tanggal...", answers: [{ text: "20 Mei 1908", correct: false }, { text: "4 Juli 1927", correct: true }, { text: "17 Agustus 1945", correct: false }, { text: "28 Oktober 1928", correct: false }] },
+            { question: "Siapakah tokoh utama pendiri PNI?", answers: [{ text: "Mohammad Hatta", correct: false }, { text: "Sutan Sjahrir", correct: false }, { text: "Ir. Soekarno", correct: true }, { text: "Ki Hadjar Dewantara", correct: false }] },
+            { question: "Ideologi yang diusung oleh PNI adalah...", answers: [{ text: "Pancasila", correct: false }, { text: "Marxisme", correct: false }, { text: "Komunisme", correct: false }, { text: "Marhaenisme", correct: true }] },
+            { question: "Pada tahun 1973, PNI dilebur menjadi partai...", answers: [{ text: "Partai Demokrasi Indonesia (PDI)", correct: true }, { text: "Golongan Karya (Golkar)", correct: false }, { text: "Partai Persatuan Pembangunan (PPP)", correct: false }, { text: "Partai Rakyat Demokratik (PRD)", correct: false }] },
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizResult.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            showQuestion(quizQuestions[currentQuestionIndex]);
+        }
+        
+        generateQuizBtn.addEventListener('click', async () => {
+            generateQuizBtn.disabled = true;
+            generateQuizText.textContent = 'Membuat soal...';
+            generateQuizSpinner.classList.remove('hidden');
+            
+            const prompt = `Buat 4 pertanyaan kuis pilihan ganda baru tentang Partai Nasional Indonesia (PNI) yang belum ada di daftar ini: ${JSON.stringify(quizQuestions.map(q=>q.question))}. Pertanyaan harus cocok untuk siswa SMA dan mencakup berbagai aspek (sejarah, ideologi, tokoh, peristiwa). Pastikan hanya ada satu jawaban yang benar untuk setiap pertanyaan.`;
+            const payload = {
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                  responseMimeType: "application/json",
+                  responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { "question": { "type": "STRING" }, "answers": { "type": "ARRAY", "items": { type: "OBJECT", properties: { "text": { "type": "STRING" }, "correct": { "type": "BOOLEAN" } }, required: ["text", "correct"] } } }, required: ["question", "answers"] } }
+              }
+            };
+            
+            const responseText = await callGeminiAPI(payload);
+            
+            try {
+                const newQuestions = JSON.parse(responseText);
+                if (Array.isArray(newQuestions) && newQuestions.length > 0) {
+                    quizQuestions = newQuestions;
+                    alert('Kuis baru berhasil dibuat! Memulai kuis...');
+                    startQuiz();
+                } else { throw new Error("Format data kuis tidak valid."); }
+            } catch (e) {
+                console.error("Gagal mem-parsing kuis baru:", e);
+                alert('Maaf, gagal membuat kuis baru. Silakan coba lagi.');
+            } finally {
+                generateQuizBtn.disabled = false;
+                generateQuizText.textContent = 'Buat Kuis Baru (AI)';
+                generateQuizSpinner.classList.add('hidden');
+            }
+        });
+
+        // --- Scroll Animation Logic ---
+        // Observer for elements that animate in and out on scroll
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                entry.target.classList.toggle('is-visible', entry.isIntersecting);
+            });
+        }, { threshold: 0.15 });
+
+        // Observer for elements that animate only once
+        const onceObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        const observeElements = (container) => {
+            container.querySelectorAll('.animate-on-scroll').forEach(el => scrollObserver.observe(el));
+            container.querySelectorAll('.animate-once').forEach(el => onceObserver.observe(el));
+        };
+        
+        // --- Initial Load & Helper Functions ---
+        document.querySelectorAll('.animate-on-load').forEach((el, index) => setTimeout(() => el.classList.add('is-visible'), index * 150));
+        
+        const tabs = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        function switchTab(tabId) {
+            tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabId));
+            tabContents.forEach(content => {
+                const isActive = content.id === tabId;
+                content.classList.toggle('active', isActive);
+                if (isActive) {
+                    observeElements(content);
+                } else {
+                    // Only reset the repeatable scroll animations
+                    content.querySelectorAll('.animate-on-scroll.is-visible').forEach(el => el.classList.remove('is-visible'));
+                }
+            });
+        }
+        tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('invisible'), 300);
+        }
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        
+        function showQuestion(question) {
+            quizContainer.innerHTML = '';
+            const questionElement = document.createElement('div');
+            questionElement.innerHTML = `<h3 class="text-xl font-semibold mb-6">${currentQuestionIndex + 1}. ${question.question}</h3>`;
+            const answerButtons = document.createElement('div');
+            answerButtons.className = 'grid grid-cols-1 gap-4';
+            question.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.className = 'p-3 border border-gray-300 rounded-lg text-left hover:bg-red-50 hover:border-red-400 transition-all duration-200';
+                button.onclick = () => selectAnswer(answer, answerButtons);
+                answerButtons.appendChild(button);
+            });
+            questionElement.appendChild(answerButtons);
+            quizContainer.appendChild(questionElement);
+        }
+
+        function selectAnswer(selectedAnswer, answerButtons) {
+            if (selectedAnswer.correct) score++;
+            Array.from(answerButtons.children).forEach((button, index) => {
+                button.disabled = true;
+                if (quizQuestions[currentQuestionIndex].answers[index].correct) {
+                    button.classList.add('bg-green-100', 'border-green-400', 'font-bold');
+                } else {
+                    button.classList.add('bg-red-50', 'border-red-200');
+                }
+            });
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) showQuestion(quizQuestions[currentQuestionIndex]);
+                else showResult();
+            }, 1200);
+        }
+
+        function showResult() {
+            quizContainer.classList.add('hidden');
+            quizResult.classList.remove('hidden');
+            resultText.textContent = `Anda benar ${score} dari ${quizQuestions.length} pertanyaan!`;
+            generateQuizBtn.disabled = false; // Enable the generate button
+        }
+        
+        retryBtn.addEventListener('click', startQuiz);
+
+        switchTab('sejarah');
+        startQuiz();
+    });
+    </script>
+</body>
+</html>
+
